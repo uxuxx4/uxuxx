@@ -2,13 +2,13 @@
 
 <p align="center"><a href="README.md">English</a></p>
 
-маленький терминальный coding agent на Rust. один нативный бинарник, без Node, Electron, GUI, базы данных и telemetry.
+маленький терминальный coding agent на раст, один нативный бинарник, без Node, Electron, GUI, баз данных и телеметрии
 
 | | |
 |---|---|
-| **Последний релиз** | [v0.1.0](https://github.com/uxuxx4/uxuxx/releases/tag/v0.1.0) |
+| **Последний релиз** | [v0.1.1](https://github.com/uxuxx4/uxuxx/releases/tag/v0.1.0) |
 | **Скачать** | [GitHub Releases](https://github.com/uxuxx4/uxuxx/releases) |
-| **Версия** | `0.1.0` |
+| **Версия** | `0.1.1` |
 | **Платформы** | Linux · macOS · Windows · Termux/Android |
 | **Размер** | около 2.6 MB для Linux release-сборки |
 | **Лицензия** | [MIT](LICENSE) |
