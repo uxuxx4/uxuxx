@@ -1,0 +1,9 @@
+{
+  "name": "uxuxx",
+  "version": "0.1.0",
+  "description": "tiny terminal coding agent",
+  "bin": { "uxuxx": "bin/uxuxx.js" },
+  "files": ["bin", "README.md", "LICENSE"],
+  "license": "MIT",
+  "repository": "github:uxuxx4/uxuxx"
+}

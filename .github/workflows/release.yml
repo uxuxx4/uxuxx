@@ -1,0 +1,98 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+            apt: musl-tools
+            archive: tar.gz
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-latest
+            cross: true
+            archive: tar.gz
+          - target: x86_64-apple-darwin
+            os: macos-latest
+            archive: tar.gz
+          - target: aarch64-apple-darwin
+            os: macos-latest
+            archive: tar.gz
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            archive: zip
+          - target: aarch64-linux-android
+            os: ubuntu-latest
+            android: true
+            archive: tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: deps
+        if: matrix.apt
+        run: sudo apt-get update && sudo apt-get install -y ${{ matrix.apt }}
+      - name: install cross
+        if: matrix.cross
+        run: cargo install cross --locked
+      - name: build cross
+        if: matrix.cross
+        run: cross build --release --target ${{ matrix.target }}
+      - name: build native
+        if: ${{ !matrix.cross && !matrix.android }}
+        run: cargo build --release --target ${{ matrix.target }}
+      - uses: nttld/setup-ndk@v1
+        if: matrix.android
+        with:
+          ndk-version: r27c
+      - name: build android
+        if: matrix.android
+        run: |
+          cargo install cargo-ndk --locked
+          cargo ndk -t arm64-v8a build --release
+      - name: package tar
+        if: matrix.archive == 'tar.gz'
+        run: |
+          mkdir -p dist
+          cp target/${{ matrix.target }}/release/uxuxx dist/uxuxx
+          tar -czf uxuxx-${{ matrix.target }}.tar.gz -C dist uxuxx
+      - name: package zip
+        if: matrix.archive == 'zip'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/${{ matrix.target }}/release/uxuxx.exe dist/uxuxx.exe
+          Compress-Archive -Path dist/uxuxx.exe -DestinationPath uxuxx-${{ matrix.target }}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uxuxx-${{ matrix.target }}
+          path: uxuxx-${{ matrix.target }}.${{ matrix.archive }}
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
