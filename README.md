@@ -1,7 +1,6 @@
 # uxuxx
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/uxuxx4/uxuxx/main/assets/uxuxx.svg" alt="uxuxx" width="180">
 </p>
 
 <p align="center">
