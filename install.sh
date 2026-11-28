@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-REPO="${UXUXX_REPO:-uxuxx/uxuxx}"
+REPO="${UXUXX_REPO:-uxuxx4/uxuxx}"
 VERSION="${UXUXX_VERSION:-latest}"
 OS="$(uname -s 2>/dev/null || echo unknown)"
 ARCH="$(uname -m 2>/dev/null || echo unknown)"
