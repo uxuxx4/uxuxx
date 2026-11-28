@@ -234,7 +234,7 @@ impl Agent {
                 }
                 match self.plain(body, out).await {
                     Ok(r) => Ok(r),
-                    Err(e2) => Err(format!("{e1}\nretry: {e2}")),
+                    Err(e2) => Err(format!("provider {}\nmodel {}\n{}\nretry: {}", self.cfg.url, self.cfg.model, e1, e2)),
                 }
             }
         }

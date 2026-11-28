@@ -166,6 +166,10 @@ async fn repl(cfg: &mut Config, s: &mut Session, a: &mut Agent) -> Result<(), St
         if line.is_empty() {
             continue;
         }
+        if line == "?" || line == "/h" {
+            print_cmds();
+            continue;
+        }
         if line.starts_with('/') {
             if !command(line, cfg, s, a).await? {
                 break;
@@ -195,8 +199,8 @@ async fn command(line: &str, cfg: &mut Config, s: &mut Session, a: &mut Agent) -
         None => (line, ""),
     };
     match cmd {
-        "/exit" | "/quit" => return Ok(false),
-        "/help" => print_cmds(),
+        "/exit" | "/quit" | "/q" => return Ok(false),
+        "/help" | "/h" => print_cmds(),
         "/new" => {
             if !s.msgs.is_empty() {
                 let _ = s.save();
@@ -276,7 +280,7 @@ async fn command(line: &str, cfg: &mut Config, s: &mut Session, a: &mut Agent) -
                 println!("provider {} ({})", name, cfg.url);
             }
         }
-        "/models" => match llm::list_models(cfg).await {
+        "/models" => match if rest == "free" { Ok(llm::free_models()) } else { llm::list_models(cfg).await } {
             Ok(v) => {
                 if v.is_empty() {
                     println!("no models");
@@ -295,6 +299,30 @@ async fn command(line: &str, cfg: &mut Config, s: &mut Session, a: &mut Agent) -
                 save_cfg(cfg);
                 println!("url {}", cfg.url);
             }
+        }
+        "/cd" => {
+            if rest.is_empty() {
+                println!("{}", a.shell.cwd().display());
+            } else {
+                let cmd = format!("cd -- {}", shell_quote(rest));
+                match a.shell.run(&cmd, 15).await {
+                    Ok(_) => println!("{}", a.shell.cwd().display()),
+                    Err(e) => println!("error: {e}"),
+                }
+            }
+        }
+        "/confirm" => {
+            match rest {
+                "on" | "yes" => cfg.confirm = true,
+                "off" | "no" | "never" => cfg.confirm = false,
+                _ => {
+                    println!("confirm: {} (use /confirm on|off)", if cfg.confirm { "on" } else { "off" });
+                    return Ok(true);
+                }
+            }
+            save_cfg(cfg);
+            a.ask = cfg.confirm;
+            println!("confirm {}", if cfg.confirm { "on" } else { "off" });
         }
         "/key" => {
             if rest.is_empty() {
@@ -524,6 +552,14 @@ fn save_cfg(cfg: &Config) {
     }
 }
 
+fn shell_quote(s: &str) -> String {
+    if cfg!(windows) {
+        format!("\"{}\"", s.replace('"', "\\\""))
+    } else {
+        format!("'{}'", s.replace('\'', "'\\''"))
+    }
+}
+
 fn print_cmds() {
     println!(
         r#"commands:
@@ -533,9 +569,12 @@ fn print_cmds() {
   /save                save now
   /model [name]        show or set model
   /models              list api models and built-in free routes
+  /models free         list only built-in free routes
   /provider [name/url] select api provider
   /url [base]          show or set api base url
   /key [key]           show or set api key
+  /cd [dir]            change the persistent working directory
+  /confirm on|off      toggle tool confirmations
   /profile [name]      auto claude gpt deepseek qwen gemini xml-local
   /prompt [path|reset] custom system prompt
   /fetch-prompts <url> download a prompt into the prompts dir
@@ -551,7 +590,7 @@ fn print_cmds() {
   /doctor              check setup and api
   /status              show current state
   /cost                show token usage
-  /exit /quit"#
+   /exit /quit /q"#
     );
 }
 
