@@ -213,7 +213,7 @@ impl Agent {
 
     async fn call(&mut self, msgs: Vec<Value>, with_tools: bool, out: bool) -> Result<Reply, String> {
         if self.cfg.key.is_empty() {
-            return Err("no api key. set UXUXX_API_KEY or use /key <key>".into());
+            return Err("no API key configured. Use /provider to choose a provider, then /key <key>. Free models are shown by /models free; hosted free models still require a provider key.".into());
         }
         let mut body = json!({
             "model": self.cfg.model,
@@ -538,8 +538,9 @@ fn clip(s: &str, n: usize) -> String {
 }
 
 pub async fn list_models(cfg: &Config) -> Result<Vec<String>, String> {
+    let mut out = free_models();
     if cfg.key.is_empty() {
-        return Err("no api key".into());
+        return Ok(out);
     }
     let c = reqwest::Client::builder()
         .user_agent("uxuxx/0.1")
@@ -559,12 +560,27 @@ pub async fn list_models(cfg: &Config) -> Result<Vec<String>, String> {
         return Err(format!("api {}: {}", st.as_u16(), clip(&text, 300)));
     }
     let v: Value = serde_json::from_str(&text).map_err(|e| format!("json: {e}"))?;
-    let mut out: Vec<String> = v["data"]
+    let api: Vec<String> = v["data"]
         .as_array()
         .map(|a| a.iter().filter_map(|x| x["id"].as_str().map(String::from)).collect())
         .unwrap_or_default();
+    out.extend(api);
     out.sort();
+    out.dedup();
     Ok(out)
+}
+
+pub fn free_models() -> Vec<String> {
+    [
+        "openrouter:meta-llama/llama-3.3-70b-instruct:free",
+        "openrouter:google/gemini-2.0-flash-exp:free",
+        "openrouter:deepseek/deepseek-r1:free",
+        "openrouter:qwen/qwen3-4b:free",
+        "openrouter:mistralai/mistral-small-3.1-24b-instruct:free",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .collect()
 }
 
 pub async fn complete(cfg: &Config, msgs: Vec<Value>, out: bool) -> Result<String, String> {

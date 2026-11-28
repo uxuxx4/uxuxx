@@ -245,10 +245,35 @@ async fn command(line: &str, cfg: &mut Config, s: &mut Session, a: &mut Agent) -
             if rest.is_empty() {
                 println!("{}", cfg.model);
             } else {
-                cfg.model = rest.to_string();
-                s.model = rest.to_string();
+                if let Some(model) = rest.strip_prefix("openrouter:") {
+                    cfg.url = "https://openrouter.ai/api/v1".into();
+                    cfg.model = model.to_string();
+                    println!("provider openrouter");
+                } else {
+                    cfg.model = rest.to_string();
+                }
+                s.model = cfg.model.clone();
                 save_cfg(cfg);
                 println!("model {}", cfg.model);
+            }
+        }
+        "/provider" => {
+            if rest.is_empty() {
+                println!("url: {}", cfg.url);
+                println!("providers: openai deepseek openrouter groq ollama lmstudio");
+            } else {
+                let (name, url) = match rest {
+                    "openai" => ("openai", "https://api.openai.com/v1"),
+                    "deepseek" => ("deepseek", "https://api.deepseek.com/v1"),
+                    "openrouter" => ("openrouter", "https://openrouter.ai/api/v1"),
+                    "groq" => ("groq", "https://api.groq.com/openai/v1"),
+                    "ollama" => ("ollama", "http://127.0.0.1:11434/v1"),
+                    "lmstudio" => ("lmstudio", "http://127.0.0.1:1234/v1"),
+                    _ => ("custom", rest),
+                };
+                cfg.url = url.into();
+                save_cfg(cfg);
+                println!("provider {} ({})", name, cfg.url);
             }
         }
         "/models" => match llm::list_models(cfg).await {
@@ -507,7 +532,8 @@ fn print_cmds() {
   /resume <id|n>       resume a session
   /save                save now
   /model [name]        show or set model
-  /models              list models from the api
+  /models              list api models and built-in free routes
+  /provider [name/url] select api provider
   /url [base]          show or set api base url
   /key [key]           show or set api key
   /profile [name]      auto claude gpt deepseek qwen gemini xml-local
