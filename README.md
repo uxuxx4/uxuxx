@@ -1,10 +1,37 @@
 # uxuxx
 
-<p align="center"><strong>tiny terminal coding agent</strong><br>one small Rust binary for real work in a terminal</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/uxuxx4/uxuxx/main/assets/uxuxx.svg" alt="uxuxx" width="180">
+</p>
 
-<p align="center"><a href="README.ru.md">тык (русский)</a></p>
+<p align="center">
+  <strong>tiny terminal coding agent</strong><br>
+  one small Rust binary for real work in a terminal
+</p>
 
-<p align="center"><a href="https://github.com/uxuxx4/uxuxx/releases/latest">Latest release</a> · <a href="https://github.com/uxuxx4/uxuxx/releases">Downloads</a> · <a href="https://github.com/uxuxx4/uxuxx/issues">Issues</a></p>
+<p align="center">
+  <a href="https://github.com/uxuxx4/uxuxx/releases/latest"><img src="https://img.shields.io/github/v/release/uxuxx4/uxuxx?style=for-the-badge&label=release&color=111827" alt="latest release"></a>
+  <a href="https://github.com/uxuxx4/uxuxx/releases"><img src="https://img.shields.io/github/downloads/uxuxx4/uxuxx/total?style=for-the-badge&label=downloads&color=2563eb" alt="downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/uxuxx4/uxuxx?style=for-the-badge&color=16a34a" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/uxuxx4/uxuxx/actions"><img src="https://img.shields.io/github/actions/workflow/status/uxuxx4/uxuxx/release.yml?style=flat-square&label=build" alt="build status"></a>
+  <a href="https://github.com/uxuxx4/uxuxx"><img src="https://img.shields.io/github/stars/uxuxx4/uxuxx?style=flat-square" alt="stars"></a>
+  <a href="https://github.com/uxuxx4/uxuxx/issues"><img src="https://img.shields.io/github/issues/uxuxx4/uxuxx?style=flat-square" alt="issues"></a>
+  <img src="https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows%20%7C%20Termux-6b7280?style=flat-square" alt="platforms">
+  <img src="https://img.shields.io/badge/binary-~2.6%20MB-7c3aed?style=flat-square" alt="binary size">
+</p>
+
+<p align="center">
+  <a href="https://github.com/uxuxx4/uxuxx/releases/latest"><strong>Download</strong></a> ·
+  <a href="README.ru.md"><strong>тык (русский)</strong></a> ·
+  <a href="https://github.com/uxuxx4/uxuxx/issues">Report an issue</a>
+</p>
+
+<p align="center">
+  <code>no node</code> · <code>no electron</code> · <code>no telemetry</code> · <code>rust + rustls</code>
+</p>
 
 | | |
 |---|---|
