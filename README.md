@@ -34,7 +34,7 @@
 
 | | |
 |---|---|
-| **Latest release** | [v0.1.0](https://github.com/uxuxx4/uxuxx/releases/tag/v0.1.0) |
+| **Latest release** | [v0.1.1](https://github.com/uxuxx4/uxuxx/releases/tag/v0.1.0) |
 | **Downloads** | [GitHub Releases](https://github.com/uxuxx4/uxuxx/releases) |
 | **Version** | `0.1.0` |
 | **Platforms** | Linux · macOS · Windows · Termux/Android |
